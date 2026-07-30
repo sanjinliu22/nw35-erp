@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>北纬35° — 海苔产品购销管理系统</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <!-- ==================== 登录/用户选择页面 ==================== -->
+  <div id="loginPage" class="login-page">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-icon">🌿</div>
+        <h1>北纬35°</h1>
+        <p>海苔产品购销管理系统</p>
+        <p class="login-sub">海苔系列 · 多端协同 · 数据共享</p>
+      </div>
+      <div class="login-form">
+        <div class="form-group">
+          <label>选择操作账号</label>
+          <select id="userSelect" class="form-input">
+            <option value="admin">👤 管理员</option>
+            <option value="purchaser">👤 采购经理</option>
+            <option value="seller">👤 销售经理</option>
+            <option value="storekeeper">👤 仓管员</option>
+            <option value="guest">👤 访客 - 只读权限</option>
+          </select>
+        </div>
+        <div class="form-group" style="display:none">
+          <label>密码</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="演示环境无需密码">
+        </div>
+        <button id="loginBtn" class="btn btn-primary btn-block">进入系统</button>
+        <div class="login-share">
+          <p>💡 分享给同事：复制浏览器地址即可多人同时操作</p>
+          <p>📱 手机扫码或直接打开链接即可使用</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 主应用 ==================== -->
+  <div id="appMain" class="app-main" style="display:none;">
+    <!-- 顶部导航栏 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="menuToggle" class="btn-icon" title="菜单">☰</button>
+        <span class="brand">🌿 北纬35°</span>
+      </div>
+      <div class="topbar-center">
+        <span id="currentTime" class="topbar-time"></span>
+      </div>
+      <div class="topbar-right">
+        <button id="shareBtn" class="btn btn-sm btn-outline" title="分享系统">🔗 分享</button>
+        <div class="user-info" id="currentUserInfo">
+          <span class="user-avatar">👤</span>
+          <span class="user-name" id="currentUserName">管理员</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-sm btn-text">退出</button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <!-- 侧边栏 -->
+      <aside id="sidebar" class="sidebar">
+        <nav class="nav-menu">
+          <a href="#dashboard" class="nav-item active" data-page="dashboard">
+            <span class="nav-icon">📊</span><span class="nav-text">首页仪表盘</span>
+          </a>
+          <a href="#products" class="nav-item" data-page="products">
+            <span class="nav-icon">📦</span><span class="nav-text">商品管理</span>
+          </a>
+          <a href="#suppliers" class="nav-item" data-page="suppliers">
+            <span class="nav-icon">🏭</span><span class="nav-text">供应商管理</span>
+          </a>
+          <a href="#customers" class="nav-item" data-page="customers">
+            <span class="nav-icon">👥</span><span class="nav-text">客户管理</span>
+          </a>
+          <div class="nav-divider"></div>
+          <a href="#purchase" class="nav-item" data-page="purchase">
+            <span class="nav-icon">📥</span><span class="nav-text">采购管理</span>
+            <span class="nav-badge" id="purchaseBadge">0</span>
+          </a>
+          <a href="#sales" class="nav-item" data-page="sales">
+            <span class="nav-icon">📤</span><span class="nav-text">销售管理</span>
+            <span class="nav-badge" id="salesBadge">0</span>
+          </a>
+          <a href="#inventory" class="nav-item" data-page="inventory">
+            <span class="nav-icon">🏗️</span><span class="nav-text">库存管理</span>
+            <span class="nav-badge warn" id="inventoryWarn">0</span>
+          </a>
+          <div class="nav-divider"></div>
+          <a href="#reports" class="nav-item" data-page="reports">
+            <span class="nav-icon">📈</span><span class="nav-text">报表分析</span>
+          </a>
+          <a href="#settings" class="nav-item" data-page="settings">
+            <span class="nav-icon">⚙️</span><span class="nav-text">系统设置</span>
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="online-users" id="onlineUsers">
+            <span class="online-dot"></span> 在线用户：1 人
+          </div>
+        </div>
+      </aside>
+
+      <!-- 侧边栏遮罩 (移动端) -->
+      <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+      <!-- 主内容区 -->
+      <main class="main-content" id="mainContent">
+        <!-- 页面内容由 JS 动态渲染 -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== 模态框模板 ==================== -->
+  <div id="modalOverlay" class="modal-overlay" style="display:none;">
+    <div class="modal" id="modalContainer">
+      <div class="modal-header">
+        <h2 id="modalTitle">标题</h2>
+        <button class="btn-icon modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Toast消息 -->
+  <div id="toast" class="toast"></div>
+
+  <!-- 分享弹窗 -->
+  <div id="shareModal" class="modal-overlay" style="display:none;">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>🔗 分享系统</h2>
+        <button class="btn-icon modal-close" onclick="closeShareModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="share-section">
+          <label>分享链接</label>
+          <div class="share-url-box">
+            <input type="text" id="shareUrl" class="form-input" readonly>
+            <button class="btn btn-sm btn-primary" onclick="copyShareUrl()">复制</button>
+          </div>
+        </div>
+        <div class="share-section" style="text-align:center;">
+          <label>扫码访问</label>
+          <div class="qr-container">
+            <div id="qrCodeContainer" style="display:inline-block;"></div>
+            <p style="font-size:12px;color:var(--gray-400);margin-top:8px;">📱 手机扫描二维码即可打开系统</p>
+          </div>
+        </div>
+        <div class="share-section">
+          <label>数据导出</label>
+          <div class="share-actions">
+            <button class="btn btn-outline" onclick="exportAllData()">📥 导出全部数据</button>
+            <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">📤 导入数据恢复</button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAllData(event)">
+          </div>
+        </div>
+        <div class="share-section">
+          <label>生成分享报告</label>
+          <button class="btn btn-primary btn-block" onclick="generateShareReport()">📄 生成运营报告快照</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
