@@ -22,7 +22,8 @@ app.use(express.static(path.join(__dirname, '..')));
 // ================================================================
 // 数据库初始化
 // ================================================================
-const db = new Database(path.join(__dirname, 'erp.db'));
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'erp.db');
+const db = new Database(DB_PATH);
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
@@ -428,7 +429,7 @@ app.post('/api/settings', (req, res) => {
 // ================================================================
 const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`北纬35° ERP 后端服务已启动: http://0.0.0.0:${PORT}`);
-  console.log(`数据库位置: ${path.join(__dirname, 'erp.db')}`);
+  console.log(`数据库位置: ${DB_PATH}`);
 });
 
 // ================================================================
